@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plans Pièces / Assemblages</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="bootstrap.css">
+    <link rel="stylesheet" href="dataTables.css">
+    <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.0.2/css/buttons.bootstrap5.css">
+</head>
+<body>
+    <main>
+        <div class="left-infos">
+            <h3>Nombre plans CAO: <b id="nb-plan">-</b> dont <b id="nb-ecl">-</b> éclatés</h3>
+            <h3>Nombre plans scannés: <b id="nb-scan">-</b></h3>
+            <h3>Nombre schémas électriques: <b id="nb-schema">-</b></h3>
+            <h3>Nombre configurations froid: <b id="nb-config">-</b></h3>
+        </div>
+
+        <div class="right-infos">
+            <h3>Légende:</h3>
+            <br>
+            <h3>° <img src="src/docPDF.png"> : <b>Plan PDF</b></h3>
+            <h3>° Code Enfant: <b>Liste des sous-plans (composants)</b></h3>
+        </div>
+        
+        <div class="researchs">
+            <div class="research-article-code">
+                <h2><b>Le <span class="very-bold">code article</span> de mon plan</b></h2>
+                <div class="research">
+                    <p><span class="red-star">*</span> Code article:</p>
+                    <input type="text" id="article-code-research" class="input" placeholder="Exemple: AF000027075">
+                </div>
+            </div>
+
+            <div class="research-desc">
+                <h2><b>La <span class="very-bold">description</span> de mon plan</b></h2>
+                <div class="research">
+                    <p><span class="red-star">*</span> Description: </p>
+                    <input type="text" id="desc-research" class="input" placeholder="Exemple: Four Orion EVO 801/4-180">
+                </div>
+            </div>
+
+            <div class="research-category">
+                <h2><b>La <span class="very-bold">catégorie</span> de mon plan</b></h2>
+                <div class="research">
+                    <p><span class="red-star">*</span> Catégorie: </p>
+                    <select name="category-research" id="category-research" class="input">
+                        <option value="" selected>Toutes les catégories</option>
+                        <option value="CONFIG">Configurations froid</option>
+                        <option value="ELEC">Schémas électriques</option>
+                        <option value="PLAN_ECL">Plans éclatés</option>
+                        <option value="PLAN">Plans CAO</option>
+                        <option value="SCAN">Scans</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="research-all-revisions">
+                <div class="research">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="all-revisions-checkbox" style="width: 20px; height: 20px; cursor: pointer;">
+                        <span>Afficher toutes les révisions</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="start-research-button-div">
+            <button onclick="startResearch()" class="start-research-button">Lancer la recherche</button>
+            <button onclick="emptyInputs()" class="empty-button">Vider mes filtres</button>
+        </div>
+
+        <div class="result">
+            <h1>Résultat(s) de votre recherche</h1>
+            <div class="result-content datatable-wrapper">
+                <div id="loading" style="display:none; padding:20px; text-align:center; font-size: 1.5em;">Recherche en cours...</div>
+                <table id="resultsTable" class="table table-striped nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Code Article</th>
+                            <th>Description</th>
+                            <th>Catégorie</th>
+                            <th>Dernière Version</th>
+                            <th>Plan</th>
+                            <th>Code Enfant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Il faut mettre un peu de css ici car dans les fichiers .css ça ne fonctionne pas -->
+        <style>
+            .result-content {
+                width: 80%;
+                max-width: 1800px;
+            }
+
+            .result-content td {
+                padding: 15px 10px !important;
+                transition: all 0.3s ease;
+            }
+
+            .result-content tr {
+                height: 60px !important;
+            }
+
+            .result-content td, .result-content th {
+                vertical-align: middle !important;
+                text-align: center !important;
+            }
+
+            .enfants-dropdown {
+                cursor: pointer;
+                color: #0066cc;
+                text-decoration: underline;
+            }
+
+            .enfants-list {
+                display: none;
+                max-height: 100px;
+                overflow-y: auto;
+                margin-top: 10px;
+                padding: 8px;
+                background-color: #f8f9fa;
+                border-radius: 5px;
+                border: 1px solid #dee2e6;
+                font-size: 0.9em;
+            }
+
+            .enfants-list.show {
+                display: block;
+            }
+
+            .enfants-item {
+                padding: 3px 0;
+            }
+
+            .enfants-item a {
+                color: #0066cc;
+                text-decoration: none;
+                font-weight: bold;
+            }
+
+            .enfants-item a:hover {
+                text-decoration: underline;
+            }
+
+            .no-enfants {
+                font-style: italic;
+                color: #6c757d;
+            }
+
+            .dt-layout-row {
+                margin-bottom: 10px;
+            }
+        </style>
+
+        <br><br><br>        
+
+        <div class="up-button">
+            <button>Revenir en haut</button>
+        </div>
+
+        <br><br><br><br><br>
+    </main>
+
+    <script src="backend/script.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.7/js/dataTables.js"></script>
+    <script src="https://cdn.datatables.net/2.3.7/js/dataTables.bootstrap5.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.8/js/dataTables.responsive.js"></script>
+    <script src="https://cdn.datatables.net/responsive/3.0.8/js/responsive.bootstrap5.js"></script>
+    
+    <script src="https://cdn.datatables.net/buttons/3.0.2/js/dataTables.buttons.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.0.2/js/buttons.bootstrap5.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.0.2/js/buttons.html5.min.js"></script>
+
+    <script>
+        const article_code_given = document.getElementById("article-code-research");
+        const desc_given = document.getElementById("desc-research");
+        const category_given = document.getElementById("category-research");
+        const all_revisions_checkbox = document.getElementById("all-revisions-checkbox");
+
+        let dataTable = null;
+        let isSearching = false;
+
+        function saveSearchParams() {
+            const searchParams = {
+                articleCode: article_code_given.value.trim(),
+                description: desc_given.value.trim(),
+                category: category_given.value,
+                allRevisions: all_revisions_checkbox.checked
+            };
+            localStorage.setItem('searchParams', JSON.stringify(searchParams));
+        }
+
+        function restoreSearchParams() {
+            const savedParams = localStorage.getItem('searchParams');
+            if (savedParams) {
+                const params = JSON.parse(savedParams);
+                article_code_given.value = params.articleCode || '';
+                desc_given.value = params.description || '';
+                category_given.value = params.category || '';
+                all_revisions_checkbox.checked = params.allRevisions || false;
+            }
+        }
+
+        window.addEventListener('load', restoreSearchParams);
+
+        async function loadCompteurs() {
+            try {
+                const response = await fetch('http://localhost:3000/compteurs');
+                const data = await response.json();
+                
+                document.getElementById('nb-plan').textContent = data.NbPlan || 0;
+                document.getElementById('nb-ecl').textContent = data.NbEclate || 0;
+                document.getElementById('nb-scan').textContent = data.NbScan || 0;
+                document.getElementById('nb-schema').textContent = data.NbSchema || 0;
+                document.getElementById('nb-config').textContent = data.NbConfig || 0;
+            } catch (err) {
+                console.error('Erreur chargement compteurs:', err);
+            }
+        }
+
+        loadCompteurs();
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                if (!isSearching) {
+                    startResearch();
+                }
+            }
+        });
+
+        function toggleEnfantsList(id) {
+            const listElement = document.getElementById('list-' + id);
+            listElement.classList.toggle('show');
+        }
+
+        function buildFilePath(lien) {
+            const pathParts = lien.split('\\');
+            let folderIndex = pathParts.findIndex(part => part === 'publi_web');
+            if (folderIndex === -1) {
+                folderIndex = pathParts.findIndex(part => part === 'plan_be');
+            }
+            if (folderIndex !== -1) {
+                return pathParts.slice(folderIndex + 1).join('/');
+            }
+            return lien.replace(/\\/g, '/');
+        }
+
+        let abortController = null;
+        const upButton = document.querySelector('.up-button button');
+
+        upButton.onclick = function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        };
+
+        async function startResearch() {
+            if (isSearching) return;
+
+            saveSearchParams();
+            isSearching = true;
+            abortController = new AbortController();
+            
+            const searchButton = document.querySelector('.start-research-button');
+            searchButton.textContent = "Annuler la recherche";
+            searchButton.classList.add('cancel-research-button');
+            searchButton.onclick = cancelResearch;
+
+            article_code_given.disabled = true;
+            desc_given.disabled = true;
+            category_given.disabled = true;
+            all_revisions_checkbox.disabled = true;
+
+            const articleCode = article_code_given.value.trim();
+            const description = desc_given.value.trim();
+            const category = category_given.value;
+            const allRevisions = all_revisions_checkbox.checked;
+
+            let url = 'http://localhost:3000/search?';
+            let params = [];
+            if (articleCode) params.push(`codeCAN=${encodeURIComponent(articleCode)}`);
+            if (description) params.push(`descCAN=${encodeURIComponent(description)}`);
+            if (category) params.push(`type=${encodeURIComponent(category)}`);
+            params.push(`allRevisions=${allRevisions}`);
+            url += params.join('&');
+
+            const loadingElement = document.getElementById("loading");
+            const tableElement = document.getElementById("resultsTable");
+            
+            loadingElement.style.display = "block";
+            loadingElement.style.color = "";
+            loadingElement.textContent = "Recherche en cours...";
+            tableElement.style.display = "none";
+
+            try {
+                const response = await fetch(url, { signal: abortController.signal });
+                if (!response.ok) throw new Error();
+                const data = await response.json();
+
+                if (!data || data.length === 0) {
+                    loadingElement.textContent = "Aucun résultat trouvé";
+                    loadingElement.style.color = "red";
+                    resetSearchButton();
+                    return;
+                }
+
+                displayResults(data);
+                resetSearchButton();
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    loadingElement.textContent = "Erreur serveur";
+                    loadingElement.style.color = "red";
+                }
+                resetSearchButton();
+            }
+        }
+
+        function resetSearchButton() {
+            isSearching = false;
+            const searchButton = document.querySelector('.start-research-button');
+            searchButton.textContent = "Lancer la recherche";
+            searchButton.classList.remove('cancel-research-button');
+            searchButton.onclick = startResearch;
+            article_code_given.disabled = false;
+            desc_given.disabled = false;
+            category_given.disabled = false;
+            all_revisions_checkbox.disabled = false;
+        }
+
+        function cancelResearch() {
+            if (abortController) abortController.abort();
+        }
+
+        function emptyInputs() {
+            article_code_given.value = "";
+            desc_given.value = "";
+            category_given.selectedIndex = 0;
+            all_revisions_checkbox.checked = false;
+            localStorage.clear();
+        }
+
+        function displayResults(data) {
+            if (dataTable) dataTable.destroy();
+
+            let tableData = [];
+            data.sort((a, b) => b.Revision - a.Revision);
+            
+            for (let i = 0; i < data.length; i++) {
+                const row = data[i];
+                const relativePath = buildFilePath(row.Lien);
+                const pdfLink = `<a href="http://localhost:3000/files/${relativePath}" target="_blank"><img src="src/docPDF.png" style="width:30px;height:30px;"></a>`;
+                let enfants = '<span class="no-enfants">Pas de sous-plan détecté.</span>';
+                let enfantsCSV = '';
+                
+                if (row.EnfantsDetails && row.EnfantsDetails.length > 0) {
+                    const uniqueId = 'enfant-' + Math.random().toString(36).substr(2, 9);
+                    
+                    row.EnfantsDetails.sort((a, b) => {
+                        if (a.lien && !b.lien) return -1;
+                        if (!a.lien && b.lien) return 1;
+                        return 0;
+                    });
+                    
+                    enfantsCSV = row.EnfantsDetails.map(child => {
+                        return child.desc ? `${child.code} - ${child.desc}` : child.code;
+                    }).join(', ');
+                    
+                    const enfantsListHTML = row.EnfantsDetails.map(child => {
+                        if (child.lien) {
+                            const childPath = buildFilePath(child.lien);
+                            return `<div class="enfants-item"><a href="http://localhost:3000/files/${childPath}" target="_blank">${child.code}</a> - ${child.desc || ''}</div>`;
+                        }
+                        return `<div class="enfants-item">${child.code}</div>`;
+                    }).join('');
+
+                    enfants = `<div><span class="enfants-dropdown" onclick="toggleEnfantsList('${uniqueId}')">Voir les ${row.EnfantsDetails.length} sous-plan(s)</span><div id="list-${uniqueId}" class="enfants-list">${enfantsListHTML}</div></div>`;
+                }
+                tableData.push([row.CodeCAN, row.DescCAN, row.Type, row.Revision, pdfLink, enfants, enfantsCSV]);
+            }
+
+            dataTable = new DataTable('#resultsTable', {
+                data: tableData,
+                responsive: true,
+                columnDefs: [
+                    { targets: 6, visible: false }
+                ],
+                layout: {
+                    topStart: 'pageLength',
+                    top2Start: {
+                        buttons: [{
+                            extend: 'csv',
+                            text: 'Exporter en CSV',
+                            className: 'btn btn-success',
+                            bom: true,
+                            exportOptions: { 
+                                columns: [0, 1, 2, 3, 6]
+                            }
+                        }]
+                    },
+                    bottomStart: 'info',
+                    bottomEnd: 'paging'
+                },
+                language: {
+                    "lengthMenu": "Afficher _MENU_ entrées",
+                    "zeroRecords": "Aucun résultat trouvé",
+                    "info": "Affichage de _START_ à _END_ sur _TOTAL_ entrées",
+                    "search": "Rechercher:",
+                    "paginate": { "next": "Suivant", "previous": "Précédent" }
+                }
+            });
+
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("resultsTable").style.display = "table";
+
+            setTimeout(() => {
+                const resultElement = document.querySelector('.result');
+                if (resultElement) {
+                    const isMobile = window.innerWidth <= 768;
+                    const elementPosition = resultElement.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - (-50);
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            }, 50);
+        }
+    </script>
+</body>
+</html>
